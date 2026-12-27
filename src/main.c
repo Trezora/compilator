@@ -53,10 +53,20 @@ int main(int argc, char **argv)
         return 1;
     }
     char *text = read_file(argv[1]);
-    for (Token *t = lex(text); t->kind != TOKEN_END; t = t->next)
-    {
-        printf("line %d: kind %d  %.*s\n", t->line, t->kind, t->length, t->start);
-    }
+    //for (Token *t = lex(text); t->kind != TOKEN_END; t = t->next)
+    //{
+    //    printf("line %d: kind %d  %.*s\n", t->line, t->kind, t->length, t->start);
+    //}
+    Token *tokens = lex(text);
+    Node *function = parse(tokens);
+    Node *ret = function->child;
+    Node *number = ret->child;
+
+    printf("function %.*s\n", function->name->length, function->name->start);
+    printf("  return\n");
+    printf("    number %d\n", number->value);
+
+
     free(text);
     return 0;
 }

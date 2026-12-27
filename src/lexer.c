@@ -6,7 +6,7 @@
 
 static Token *new_token(TokenKind kind, char *start, int length, int line)
 {
-    Token *token = malloc(sizeof(Token));
+    Token *token = calloc(1, sizeof(Token));
     if (token == NULL)
     {
         fprintf(stderr, "Out of memory\n");

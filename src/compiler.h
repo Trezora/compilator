@@ -9,6 +9,13 @@ typedef enum
     TOKEN_END,
 } TokenKind;
 
+typedef  enum
+{
+    NODE_FUNCTION,
+    NODE_RETURN,
+    NODE_NUMBER,
+} NodeKind;
+
 typedef struct Token Token; // 40 bytes
 struct Token
 {
@@ -20,6 +27,16 @@ struct Token
     Token *next;     // 8 bytes
 };
 
+typedef struct Node Node;
+struct Node
+{
+    NodeKind kind;
+    Token *name;    // only for function
+    int value;      // only for numbers
+    Node *child;
+};
+
 Token *lex(char *text);
+Node *parse(Token *tokens);
 
 #endif
