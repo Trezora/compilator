@@ -59,13 +59,8 @@ int main(int argc, char **argv)
     //}
     Token *tokens = lex(text);
     Node *function = parse(tokens);
-    Node *ret = function->child;
-    Node *number = ret->child;
-
-    printf("function %.*s\n", function->name->length, function->name->start);
-    printf("  return\n");
-    printf("    number %d\n", number->value);
-
+    
+    generate(function);
 
     free(text);
     return 0;

@@ -38,5 +38,6 @@ struct Node
 
 Token *lex(char *text);
 Node *parse(Token *tokens);
+void generate(Node *node);
 
 #endif
