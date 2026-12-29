@@ -45,9 +45,26 @@ static Node *parse_number(void)
     return node;
 }
 
-static Node *parse_sum(void)
+static Node *parse_product(void)
 {
     Node *result = parse_number();
+    while (token_is("*") || token_is("/") || token_is("%"))
+    {
+        Node *node;
+        if (token_is("*")) node = new_node(NODE_MULTIPLY);
+        else if (token_is("/")) node = new_node(NODE_DIVIDE);
+        else node = new_node(NODE_REMAINDER);
+        current = current->next;
+        node->left = result;
+        node->right = parse_number();
+        result = node;
+    }
+    return result;
+}
+
+static Node *parse_sum(void)
+{
+    Node *result = parse_product();
     while (token_is("+") || token_is("-"))
     {   
         Node *node;
@@ -55,7 +72,7 @@ static Node *parse_sum(void)
         else node = new_node(NODE_SUBTRACT);
         current = current->next;
         node->left = result;
-        node->right = parse_number();
+        node->right = parse_product();
         result = node;
     }
     return result;

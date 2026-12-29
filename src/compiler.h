@@ -9,32 +9,35 @@ typedef enum
     TOKEN_END,
 } TokenKind;
 
-typedef  enum
+typedef enum
 {
     NODE_FUNCTION,
     NODE_RETURN,
     NODE_NUMBER,
     NODE_ADD,
     NODE_SUBTRACT,
+    NODE_MULTIPLY,
+    NODE_DIVIDE,
+    NODE_REMAINDER,
 } NodeKind;
 
-typedef struct Token Token; // 40 bytes
+typedef struct Token Token;
 struct Token
 {
-    TokenKind kind; // 4 bytes
-    char *start;    // 8 bytes
-    int length;     // 4 bytes
-    int value;      // 4 bytes, only for numbers
-    int line;       // 4 bytes
-    Token *next;     // 8 bytes
+    TokenKind kind;
+    char *start;    
+    int length;         
+    int value;      
+    int line;       
+    Token *next;
 };
 
 typedef struct Node Node;
 struct Node
 {
     NodeKind kind;
-    Token *name;    // only for function
-    int value;      // only for numbers
+    Token *name;     
+    int value;  
     Node *child;
     Node *left;
     Node *right;

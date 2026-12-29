@@ -20,14 +20,27 @@ void generate(Node *node)
             break;
         case NODE_ADD:
         case NODE_SUBTRACT:
+        case NODE_MULTIPLY:
+        case NODE_DIVIDE:
+        case NODE_REMAINDER:
             generate(node->left);
             printf("    str x0, [sp, #-16]!\n");
             generate(node->right);
             printf("    ldr x1, [sp], #16\n");
             if (node->kind == NODE_ADD) 
                 printf("    add w0, w1, w0\n");
-            else
+            else if (node->kind == NODE_SUBTRACT)
                 printf("    sub w0, w1, w0\n");
+            else if (node->kind == NODE_MULTIPLY)
+                printf("    mul w0, w1, w0\n");
+            else if (node->kind == NODE_DIVIDE)
+                printf("    sdiv w0, w1, w0\n");
+            else
+            {
+                printf("    sdiv w2, w1, w0\n");
+                printf("    msub w0, w2, w0, w1\n");
+            }
             break;
+        break;
     }
 }
