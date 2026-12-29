@@ -18,6 +18,10 @@ void generate(Node *node)
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
             break;
+        case NODE_NEGATE:
+            generate(node->child);
+            printf("    neg w0, w0\n");
+            break;
         case NODE_ADD:
         case NODE_SUBTRACT:
         case NODE_MULTIPLY:

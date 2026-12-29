@@ -19,6 +19,7 @@ typedef enum
     NODE_MULTIPLY,
     NODE_DIVIDE,
     NODE_REMAINDER,
+    NODE_NEGATE,
 } NodeKind;
 
 typedef struct Token Token;

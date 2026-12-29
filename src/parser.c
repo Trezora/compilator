@@ -3,21 +3,21 @@
 #include <string.h>
 #include "compiler.h"
 
-static Token *current;
+static Node *parse_sum(Token **tok);
 
-static int token_is(const char *text)
+static int token_is(Token *tok, const char *text)
 {
-    return current->length == (int)strlen(text) && strncmp(current->start, text, current->length) == 0;
+    return tok->length == (int)strlen(text) && strncmp(tok->start, text, tok->length) == 0;
 }
 
-static void expect(const char *text)
+static void expect(Token **tok, const char *text)
 {
-    if (!token_is(text))
+    if (!token_is(*tok, text))
     {
-        fprintf(stderr, "line %d: expected '%s'\n", current->line, text);
+        fprintf(stderr, "line %d: expected '%s'\n", (*tok)->line, text);
         exit(1);
     }
-    current = current->next;
+    *tok = (*tok)->next;
 }
 
 static Node *new_node(NodeKind kind)
@@ -32,95 +32,107 @@ static Node *new_node(NodeKind kind)
     return node;
 }
 
-static Node *parse_number(void)
+static Node *parse_number(Token **tok)
 {
-    if (current->kind != TOKEN_NUMBER)
+    if ((*tok)->kind != TOKEN_NUMBER)
     {
-        fprintf(stderr, "line %d: expected a number\n", current->line);
+        fprintf(stderr, "line %d: expected a number\n", (*tok)->line);
         exit(1);
     }
     Node *node = new_node(NODE_NUMBER);
-    node->value = current->value;
-    current = current->next;
+    node->value = (*tok)->value;
+    *tok = (*tok)->next;
     return node;
 }
 
-static Node *parse_product(void)
+static Node *parse_unary(Token **tok)
 {
-    Node *result = parse_number();
-    while (token_is("*") || token_is("/") || token_is("%"))
+    if (token_is(*tok, "-"))
+    {
+        *tok = (*tok)->next;
+        Node *node = new_node(NODE_NEGATE);
+        node->child = parse_unary(tok);
+        return node;
+    }
+    if (token_is(*tok, "("))
+    {
+        *tok = (*tok)->next;
+        Node *node = parse_sum(tok);
+        expect(tok, ")");
+        return node;
+    }
+    return parse_number(tok);
+}
+
+static Node *parse_product(Token **tok)
+{
+    Node *result = parse_unary(tok);
+    while (token_is(*tok, "*") || token_is(*tok, "/") || token_is(*tok, "%"))
     {
         Node *node;
-        if (token_is("*")) node = new_node(NODE_MULTIPLY);
-        else if (token_is("/")) node = new_node(NODE_DIVIDE);
+        if (token_is(*tok, "*")) node = new_node(NODE_MULTIPLY);
+        else if (token_is(*tok, "/")) node = new_node(NODE_DIVIDE);
         else node = new_node(NODE_REMAINDER);
-        current = current->next;
+        *tok = (*tok)->next;
         node->left = result;
-        node->right = parse_number();
+        node->right = parse_unary(tok);
         result = node;
     }
     return result;
 }
 
-static Node *parse_sum(void)
+static Node *parse_sum(Token **tok)
 {
-    Node *result = parse_product();
-    while (token_is("+") || token_is("-"))
+    Node *result = parse_product(tok);
+    while (token_is(*tok, "+") || token_is(*tok, "-"))
     {   
         Node *node;
-        if (token_is("+")) node = new_node(NODE_ADD);
+        if (token_is(*tok, "+")) node = new_node(NODE_ADD);
         else node = new_node(NODE_SUBTRACT);
-        current = current->next;
+        *tok = (*tok)->next;
         node->left = result;
-        node->right = parse_product();
+        node->right = parse_product(tok);
         result = node;
     }
     return result;
 }
 
-static Node *parse_return(void)
+static Node *parse_return(Token **tok)
 {
-    expect("return");
+    expect(tok, "return");
     Node *node = new_node(NODE_RETURN);
-    node->child = parse_sum();
-    expect(";");
+    node->child = parse_sum(tok);
+    expect(tok, ";");
     return node;
 }
 
-static Node *parse_function(void)
+static Node *parse_function(Token **tok)
 {
-    expect("int");
-    if (current->kind != TOKEN_WORD) 
+    expect(tok, "int");
+    if ((*tok)->kind != TOKEN_WORD) 
     {
-        fprintf(stderr, "line %d: expected a word\n", current->line);
+        fprintf(stderr, "line %d: expected a word\n", (*tok)->line);
         exit(1);
     }
     Node *node = new_node(NODE_FUNCTION);
-    node->name = current;
-    current = current->next;
-    expect("(");
-    expect(")");
-    expect("{");
-    node->child = parse_return();
-    expect("}");
+    node->name = *tok;
+    *tok = (*tok)->next;
+    expect(tok, "(");
+    expect(tok, ")");
+    expect(tok, "{");
+    node->child = parse_return(tok);
+    expect(tok, "}");
     return node;
 }
 
 Node *parse(Token *tokens)
 {
-    current = tokens;
-    Node *function = parse_function();
-    if (current->kind != TOKEN_END)
+    Token *tok = tokens;
+    Node *function = parse_function(&tok);
+    if (tok->kind != TOKEN_END)
     {
-        fprintf(stderr, "line %d: unexpected text after the function\n", current->line);
+        fprintf(stderr, "line %d: unexpected text after the function\n", tok->line);
         exit(1);
     }
     return function;
 }
-
-
-
-
-
-
-
