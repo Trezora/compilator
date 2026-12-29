@@ -14,6 +14,8 @@ typedef  enum
     NODE_FUNCTION,
     NODE_RETURN,
     NODE_NUMBER,
+    NODE_ADD,
+    NODE_SUBTRACT,
 } NodeKind;
 
 typedef struct Token Token; // 40 bytes
@@ -34,6 +36,8 @@ struct Node
     Token *name;    // only for function
     int value;      // only for numbers
     Node *child;
+    Node *left;
+    Node *right;
 };
 
 Token *lex(char *text);

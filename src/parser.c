@@ -45,11 +45,27 @@ static Node *parse_number(void)
     return node;
 }
 
+static Node *parse_sum(void)
+{
+    Node *result = parse_number();
+    while (token_is("+") || token_is("-"))
+    {   
+        Node *node;
+        if (token_is("+")) node = new_node(NODE_ADD);
+        else node = new_node(NODE_SUBTRACT);
+        current = current->next;
+        node->left = result;
+        node->right = parse_number();
+        result = node;
+    }
+    return result;
+}
+
 static Node *parse_return(void)
 {
     expect("return");
     Node *node = new_node(NODE_RETURN);
-    node->child = parse_number();
+    node->child = parse_sum();
     expect(";");
     return node;
 }

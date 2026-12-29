@@ -8,4 +8,7 @@ build/compilator: $(wildcard src/*.c src/*.h)
 test: build/compilator
 	sh tests/run.sh
 
-.PHONY: test
+clean:
+	rm -rf build out out.s
+
+.PHONY: test clean

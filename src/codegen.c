@@ -18,5 +18,16 @@ void generate(Node *node)
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
             break;
+        case NODE_ADD:
+        case NODE_SUBTRACT:
+            generate(node->left);
+            printf("    str x0, [sp, #-16]!\n");
+            generate(node->right);
+            printf("    ldr x1, [sp], #16\n");
+            if (node->kind == NODE_ADD) 
+                printf("    add w0, w1, w0\n");
+            else
+                printf("    sub w0, w1, w0\n");
+            break;
     }
 }
