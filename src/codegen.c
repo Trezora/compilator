@@ -10,7 +10,11 @@ static void generate_node(Node *node, int *label_count)
             printf("    .p2align 2\n");
             printf("_%.*s:\n", node->name->length, node->name->start);
             generate_node(node->child, label_count);
-            break;    
+            break;   
+        case NODE_BLOCK:
+            for(Node *statement = node->child; statement != NULL; statement = statement->next_statement)
+                generate_node(statement, label_count);
+            break;
         case NODE_RETURN:
             generate_node(node->child, label_count);
             printf("    ret\n");

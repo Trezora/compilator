@@ -4,6 +4,7 @@
 #include "compiler.h"
 
 static Node *parse_expression(Token **tok);
+static Node *parse_block(Token **tok);
 
 static int token_is(Token *tok, const char *text)
 {
@@ -180,6 +181,31 @@ static Node *parse_return(Token **tok)
     return node;
 }
 
+static Node *parse_statement(Token **tok)
+{
+    if (token_is(*tok, "return")) return parse_return(tok);
+    if (token_is(*tok, "{")) return parse_block(tok);
+    Node *node = parse_expression(tok);
+    expect(tok, ";");
+    return node;
+}
+
+static Node *parse_block(Token **tok)
+{
+    expect(tok, "{");
+    Node head = {0};
+    Node *last = &head;
+    while (!token_is(*tok, "}"))
+    {
+        last->next_statement = parse_statement(tok);
+        last = last->next_statement;
+    }
+    expect(tok, "}");
+    Node *node = new_node(NODE_BLOCK);
+    node->child = head.next_statement;
+    return node;
+}
+
 static Node *parse_function(Token **tok)
 {
     expect(tok, "int");
@@ -193,9 +219,7 @@ static Node *parse_function(Token **tok)
     *tok = (*tok)->next;
     expect(tok, "(");
     expect(tok, ")");
-    expect(tok, "{");
-    node->child = parse_return(tok);
-    expect(tok, "}");
+    node->child = parse_block(tok);
     return node;
 }
 

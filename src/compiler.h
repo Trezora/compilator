@@ -12,6 +12,7 @@ typedef enum
 typedef enum
 {
     NODE_FUNCTION,
+    NODE_BLOCK,
     NODE_RETURN,
     NODE_NUMBER,
     NODE_ADD,
@@ -51,6 +52,7 @@ struct Node
     Node *child;
     Node *left;
     Node *right;
+    Node *next_statement;
 };
 
 Token *lex(char *text);
