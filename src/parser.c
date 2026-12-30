@@ -3,7 +3,7 @@
 #include <string.h>
 #include "compiler.h"
 
-static Node *parse_sum(Token **tok);
+static Node *parse_expression(Token **tok);
 
 static int token_is(Token *tok, const char *text)
 {
@@ -57,7 +57,7 @@ static Node *parse_unary(Token **tok)
     if (token_is(*tok, "("))
     {
         *tok = (*tok)->next;
-        Node *node = parse_sum(tok);
+        Node *node = parse_expression(tok);
         expect(tok, ")");
         return node;
     }
@@ -97,11 +97,50 @@ static Node *parse_sum(Token **tok)
     return result;
 }
 
+static Node *parse_comparison(Token **tok)
+{
+    Node *result = parse_sum(tok);
+    while (token_is(*tok, "<") || token_is(*tok, "<=") || token_is(*tok, ">") || token_is(*tok, ">="))
+    {
+        Node *node;
+        if (token_is(*tok, "<")) node = new_node(NODE_LESS);
+        else if (token_is(*tok, "<=")) node = new_node(NODE_LESS_EQUAL);
+        else if (token_is(*tok, ">")) node = new_node(NODE_GREATER);
+        else node = new_node(NODE_GREATER_EQUAL);
+        *tok = (*tok)->next;
+        node->left = result;
+        node->right = parse_sum(tok);
+        result = node;
+    }
+    return result;
+}
+
+static Node *parse_equality(Token **tok)
+{
+    Node *result = parse_comparison(tok);
+    while (token_is(*tok, "!=") || token_is(*tok, "=="))
+    {
+        Node *node;
+        if (token_is(*tok, "!=")) node = new_node(NODE_NOT_EQUAL);
+        else node = new_node(NODE_EQUAL);
+        *tok = (*tok)->next;
+        node->left = result;
+        node->right = parse_comparison(tok);
+        result = node;
+    }
+    return result;
+}
+
+static Node *parse_expression(Token **tok)
+{
+    return parse_equality(tok);
+}
+
 static Node *parse_return(Token **tok)
 {
     expect(tok, "return");
     Node *node = new_node(NODE_RETURN);
-    node->child = parse_sum(tok);
+    node->child = parse_expression(tok);
     expect(tok, ";");
     return node;
 }

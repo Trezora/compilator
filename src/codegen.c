@@ -27,6 +27,12 @@ void generate(Node *node)
         case NODE_MULTIPLY:
         case NODE_DIVIDE:
         case NODE_REMAINDER:
+        case NODE_EQUAL:
+        case NODE_NOT_EQUAL:
+        case NODE_LESS:
+        case NODE_LESS_EQUAL:
+        case NODE_GREATER:
+        case NODE_GREATER_EQUAL:
             generate(node->left);
             printf("    str x0, [sp, #-16]!\n");
             generate(node->right);
@@ -39,12 +45,27 @@ void generate(Node *node)
                 printf("    mul w0, w1, w0\n");
             else if (node->kind == NODE_DIVIDE)
                 printf("    sdiv w0, w1, w0\n");
-            else
+            else if (node->kind == NODE_REMAINDER)
             {
                 printf("    sdiv w2, w1, w0\n");
                 printf("    msub w0, w2, w0, w1\n");
             }
-            break;
+            else
+            {
+                printf("    cmp w1, w0\n");
+                if (node->kind == NODE_EQUAL)
+                    printf("    cset w0, eq\n");
+                else if (node->kind == NODE_NOT_EQUAL)
+                    printf("    cset w0, ne\n");
+                else if (node->kind == NODE_LESS)
+                    printf("    cset w0, lt\n");
+                else if (node->kind == NODE_LESS_EQUAL)
+                    printf("    cset w0, le\n");
+                else if (node->kind == NODE_GREATER)
+                    printf("    cset w0, gt\n");
+                else 
+                    printf("    cset w0, ge\n");
+            }
         break;
     }
 }

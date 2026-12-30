@@ -59,7 +59,10 @@ Token *lex(char *text)
         else
         {
             kind = TOKEN_SYMBOL;
+            char first = *current_char_ptr;
             current_char_ptr++;
+            if ((first == '<' || first == '>' || first == '!' || first == '=') && *current_char_ptr == '=')
+                current_char_ptr++;
         }
 
         last->next = new_token(kind, start, (int)(current_char_ptr - start), line);

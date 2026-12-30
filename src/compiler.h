@@ -20,6 +20,12 @@ typedef enum
     NODE_DIVIDE,
     NODE_REMAINDER,
     NODE_NEGATE,
+    NODE_EQUAL,
+    NODE_NOT_EQUAL,
+    NODE_LESS,
+    NODE_LESS_EQUAL,
+    NODE_GREATER, 
+    NODE_GREATER_EQUAL,
 } NodeKind;
 
 typedef struct Token Token;
