@@ -61,7 +61,9 @@ Token *lex(char *text)
             kind = TOKEN_SYMBOL;
             char first = *current_char_ptr;
             current_char_ptr++;
-            if ((first == '<' || first == '>' || first == '!' || first == '=') && *current_char_ptr == '=')
+            int ends_with_equal = (first == '<' || first == '>' || first == '!' || first == '=') && *current_char_ptr == '=';
+            int is_doubled = (first == '&' || first == '|') && *current_char_ptr == first;
+            if (ends_with_equal || is_doubled)
                 current_char_ptr++;
         }
 

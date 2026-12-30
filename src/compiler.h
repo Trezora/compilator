@@ -26,6 +26,9 @@ typedef enum
     NODE_LESS_EQUAL,
     NODE_GREATER, 
     NODE_GREATER_EQUAL,
+    NODE_NOT,
+    NODE_AND,
+    NODE_OR,
 } NodeKind;
 
 typedef struct Token Token;

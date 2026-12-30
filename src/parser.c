@@ -54,6 +54,13 @@ static Node *parse_unary(Token **tok)
         node->child = parse_unary(tok);
         return node;
     }
+    if (token_is(*tok, "!") )
+    {
+        *tok = (*tok)->next;
+        Node *node = new_node(NODE_NOT);
+        node->child = parse_unary(tok);
+        return node;
+    }
     if (token_is(*tok, "("))
     {
         *tok = (*tok)->next;
@@ -131,9 +138,37 @@ static Node *parse_equality(Token **tok)
     return result;
 }
 
+static Node *parse_and(Token **tok)
+{
+    Node *result = parse_equality(tok);
+    while (token_is(*tok, "&&"))
+    {
+        Node *node = new_node(NODE_AND);
+        *tok = (*tok)->next;
+        node->left = result;
+        node->right = parse_equality(tok);
+        result = node;
+    }
+    return result;
+}
+
+static Node *parse_or(Token **tok)
+{
+    Node *result = parse_and(tok);
+    while (token_is(*tok, "||"))
+    {
+        Node *node = new_node(NODE_OR);
+        *tok = (*tok)->next;
+        node->left = result;
+        node->right = parse_and(tok);
+        result = node;
+    }
+    return result;
+}
+
 static Node *parse_expression(Token **tok)
 {
-    return parse_equality(tok);
+    return parse_or(tok);
 }
 
 static Node *parse_return(Token **tok)

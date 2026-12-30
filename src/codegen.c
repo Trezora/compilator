@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "compiler.h"
 
-void generate(Node *node)
+static void generate_node(Node *node, int *label_count)
 {
     switch (node->kind)
     {
@@ -9,19 +9,41 @@ void generate(Node *node)
             printf("    .global _%.*s\n", node->name->length, node->name->start);
             printf("    .p2align 2\n");
             printf("_%.*s:\n", node->name->length, node->name->start);
-            generate(node->child);
+            generate_node(node->child, label_count);
             break;    
         case NODE_RETURN:
-            generate(node->child);
+            generate_node(node->child, label_count);
             printf("    ret\n");
             break;
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
             break;
         case NODE_NEGATE:
-            generate(node->child);
+            generate_node(node->child, label_count);
             printf("    neg w0, w0\n");
             break;
+        case NODE_NOT:
+            generate_node(node->child, label_count);
+            printf("    cmp w0, #0\n");
+            printf("    cset w0, eq\n");
+            break;
+        case NODE_AND:
+        case NODE_OR:
+        {
+            int label = ++(*label_count);
+            generate_node(node->left, label_count);
+            printf("    cmp w0, #0\n");
+            printf("    cset w0, ne\n");
+            if (node->kind == NODE_AND)
+                printf("    cbz w0, L%d\n", label);
+            else
+                printf("    cbnz w0, L%d\n", label);
+            generate_node(node->right, label_count);
+            printf("    cmp w0, #0\n");
+            printf("    cset w0, ne\n");
+            printf("L%d:\n", label);
+            break;
+        }
         case NODE_ADD:
         case NODE_SUBTRACT:
         case NODE_MULTIPLY:
@@ -33,9 +55,9 @@ void generate(Node *node)
         case NODE_LESS_EQUAL:
         case NODE_GREATER:
         case NODE_GREATER_EQUAL:
-            generate(node->left);
+            generate_node(node->left, label_count);
             printf("    str x0, [sp, #-16]!\n");
-            generate(node->right);
+            generate_node(node->right, label_count);
             printf("    ldr x1, [sp], #16\n");
             if (node->kind == NODE_ADD) 
                 printf("    add w0, w1, w0\n");
@@ -68,4 +90,10 @@ void generate(Node *node)
             }
         break;
     }
+}
+
+void generate(Node *node)
+{
+    int label_count = 0;
+    generate_node(node, &label_count);
 }
