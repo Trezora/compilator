@@ -39,6 +39,18 @@ static void generate_node(Node *node, int *label_count)
             printf("    sub x1, x29, #%d\n", node->offset);
             printf("    ldr w0, [x1]\n");
             break;
+        case NODE_IF:
+        {
+            int label = ++(*label_count);
+            generate_node(node->child, label_count);
+            printf("    cbz w0, Lelse%d\n", label);
+            generate_node(node->left, label_count);
+            printf("    b Lend%d\n", label);
+            printf("Lelse%d:\n", label);
+            if (node->right != NULL) generate_node(node->right, label_count);
+            printf("Lend%d:\n", label);
+            break;
+        } 
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
             break;

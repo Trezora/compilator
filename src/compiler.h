@@ -39,6 +39,7 @@ typedef enum
     NODE_DECLARE,
     NODE_ASSIGN,
     NODE_VARIABLE,
+    NODE_IF,
 } NodeKind;
 
 typedef struct Token Token;

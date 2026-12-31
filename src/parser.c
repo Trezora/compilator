@@ -5,6 +5,7 @@
 
 static Node *parse_expression(Token **tok);
 static Node *parse_block(Token **tok);
+static Node *parse_statement(Token **tok);
 
 static int token_is(Token *tok, const char *text)
 {
@@ -226,11 +227,28 @@ static Node *parse_declare(Token **tok)
     return node;
 }
 
+static Node *parse_if(Token **tok)
+{
+    Node *node = new_node(NODE_IF);
+    expect(tok, "if");
+    expect(tok, "(");
+    node->child = parse_expression(tok);
+    expect(tok, ")");
+    node->left = parse_statement(tok);
+    if (token_is(*tok, "else"))
+    {   
+        *tok = (*tok)->next;
+        node->right = parse_statement(tok);
+    }
+    return node;
+}
+
 static Node *parse_statement(Token **tok)
 {
     if (token_is(*tok, "return")) return parse_return(tok);
     if (token_is(*tok, "{")) return parse_block(tok);
     if (token_is(*tok, "int")) return parse_declare(tok);
+    if (token_is(*tok, "if")) return parse_if(tok);
     Node *node = parse_expression(tok);
     expect(tok, ";");
     return node;
