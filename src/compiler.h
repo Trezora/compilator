@@ -1,6 +1,12 @@
 #ifndef COMPILER_H
 #define COMPILER_H
 
+enum
+{
+    INT_SIZE = 4,
+    STACK_ALIGNMENT = 16,
+};
+
 typedef enum 
 {
     TOKEN_NUMBER,
@@ -30,6 +36,9 @@ typedef enum
     NODE_NOT,
     NODE_AND,
     NODE_OR,
+    NODE_DECLARE,
+    NODE_ASSIGN,
+    NODE_VARIABLE,
 } NodeKind;
 
 typedef struct Token Token;
@@ -48,7 +57,9 @@ struct Node
 {
     NodeKind kind;
     Token *name;     
-    int value;  
+    int value;
+    int offset;
+    int stack_size;
     Node *child;
     Node *left;
     Node *right;
@@ -57,6 +68,7 @@ struct Node
 
 Token *lex(char *text);
 Node *parse(Token *tokens);
+void resolve(Node* function);
 void generate(Node *node);
 
 #endif

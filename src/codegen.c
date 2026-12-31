@@ -9,15 +9,35 @@ static void generate_node(Node *node, int *label_count)
             printf("    .global _%.*s\n", node->name->length, node->name->start);
             printf("    .p2align 2\n");
             printf("_%.*s:\n", node->name->length, node->name->start);
+            printf("    stp x29, x30, [sp, #-%d]!\n", STACK_ALIGNMENT);
+            printf("    mov x29, sp\n");
+            printf("    sub sp, sp, #%d\n", node->stack_size);
             generate_node(node->child, label_count);
-            break;   
+            break;
         case NODE_BLOCK:
-            for(Node *statement = node->child; statement != NULL; statement = statement->next_statement)
+            for (Node *statement = node->child; statement != NULL; statement = statement->next_statement)
                 generate_node(statement, label_count);
             break;
         case NODE_RETURN:
             generate_node(node->child, label_count);
+            printf("    mov sp, x29\n");
+            printf("    ldp x29, x30, [sp], #%d\n", STACK_ALIGNMENT);
             printf("    ret\n");
+            break;
+        case NODE_DECLARE:
+            if (node->child == NULL) break;
+            generate_node(node->child, label_count);
+            printf("    sub x1, x29, #%d\n", node->offset);
+            printf("    str w0, [x1]\n");
+            break;
+        case NODE_ASSIGN:
+            generate_node(node->right, label_count);
+            printf("    sub x1, x29, #%d\n", node->left->offset);
+            printf("    str w0, [x1]\n");
+            break;
+        case NODE_VARIABLE:
+            printf("    sub x1, x29, #%d\n", node->offset);
+            printf("    ldr w0, [x1]\n");
             break;
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
@@ -60,10 +80,10 @@ static void generate_node(Node *node, int *label_count)
         case NODE_GREATER:
         case NODE_GREATER_EQUAL:
             generate_node(node->left, label_count);
-            printf("    str x0, [sp, #-16]!\n");
+            printf("    str x0, [sp, #-%d]!\n", STACK_ALIGNMENT);
             generate_node(node->right, label_count);
-            printf("    ldr x1, [sp], #16\n");
-            if (node->kind == NODE_ADD) 
+            printf("    ldr x1, [sp], #%d\n", STACK_ALIGNMENT);
+            if (node->kind == NODE_ADD)
                 printf("    add w0, w1, w0\n");
             else if (node->kind == NODE_SUBTRACT)
                 printf("    sub w0, w1, w0\n");
@@ -89,10 +109,10 @@ static void generate_node(Node *node, int *label_count)
                     printf("    cset w0, le\n");
                 else if (node->kind == NODE_GREATER)
                     printf("    cset w0, gt\n");
-                else 
+                else
                     printf("    cset w0, ge\n");
             }
-        break;
+            break;
     }
 }
 

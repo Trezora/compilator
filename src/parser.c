@@ -46,6 +46,14 @@ static Node *parse_number(Token **tok)
     return node;
 }
 
+static Node *parse_variable(Token **tok)
+{
+    Node *node = new_node(NODE_VARIABLE);
+    node->name = *tok;
+    *tok = (*tok)->next;
+    return node;
+}
+
 static Node *parse_unary(Token **tok)
 {
     if (token_is(*tok, "-"))
@@ -69,6 +77,7 @@ static Node *parse_unary(Token **tok)
         expect(tok, ")");
         return node;
     }
+    if ((*tok)->kind == TOKEN_WORD) return parse_variable(tok);
     return parse_number(tok);
 }
 
@@ -167,9 +176,25 @@ static Node *parse_or(Token **tok)
     return result;
 }
 
+static Node *parse_assign(Token **tok)
+{
+    Node *left = parse_or(tok);
+    if (!token_is(*tok, "=")) return left;
+    if (left->kind != NODE_VARIABLE)
+    {
+        fprintf(stderr, "line %d: cannot assign to this\n", (*tok)->line);
+        exit(1);
+    }
+    *tok = (*tok)->next;
+    Node *node = new_node(NODE_ASSIGN);
+    node->left = left;
+    node->right = parse_assign(tok);
+    return node;
+}
+
 static Node *parse_expression(Token **tok)
 {
-    return parse_or(tok);
+    return parse_assign(tok);
 }
 
 static Node *parse_return(Token **tok)
@@ -181,10 +206,31 @@ static Node *parse_return(Token **tok)
     return node;
 }
 
+static Node *parse_declare(Token **tok)
+{
+    expect(tok, "int");
+    if ((*tok)->kind != TOKEN_WORD)
+    {
+        fprintf(stderr, "line %d: expected a variable name\n", (*tok)->line);
+        exit(1);
+    }
+    Node *node = new_node(NODE_DECLARE);
+    node->name = *tok;
+    *tok = (*tok)->next;
+    if (token_is(*tok, "="))
+    {
+        *tok = (*tok)->next;
+        node->child = parse_expression(tok);
+    }
+    expect(tok, ";");
+    return node;
+}
+
 static Node *parse_statement(Token **tok)
 {
     if (token_is(*tok, "return")) return parse_return(tok);
     if (token_is(*tok, "{")) return parse_block(tok);
+    if (token_is(*tok, "int")) return parse_declare(tok);
     Node *node = parse_expression(tok);
     expect(tok, ";");
     return node;

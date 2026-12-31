@@ -12,7 +12,7 @@ char *read_file(const char *path)
         fprintf(stderr, "Error opening file.\n");
         exit(1);
     }
-
+    
     fseek(fptr, 0, SEEK_END);
     long file_size = ftell(fptr);
     rewind(fptr);
@@ -53,13 +53,9 @@ int main(int argc, char **argv)
         return 1;
     }
     char *text = read_file(argv[1]);
-    //for (Token *t = lex(text); t->kind != TOKEN_END; t = t->next)
-    //{
-    //    printf("line %d: kind %d  %.*s\n", t->line, t->kind, t->length, t->start);
-    //}
     Token *tokens = lex(text);
     Node *function = parse(tokens);
-    
+    resolve(function); 
     generate(function);
 
     free(text);
