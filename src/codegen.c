@@ -50,7 +50,28 @@ static void generate_node(Node *node, int *label_count)
             if (node->right != NULL) generate_node(node->right, label_count);
             printf("Lend%d:\n", label);
             break;
-        } 
+        }
+        case NODE_WHILE:
+        {
+            int label = ++(*label_count);
+            printf("Lbegin%d:\n", label);
+            generate_node(node->child, label_count);
+            printf("    cbz w0, Lend%d\n", label);
+            generate_node(node->left, label_count);
+            if (node->right != NULL) generate_node(node->right, label_count);
+            printf("    b Lbegin%d\n", label);
+            printf("Lend%d:\n", label);
+            break;
+        }
+        case NODE_DO_WHILE:
+        {
+            int label = ++(*label_count);
+            printf("Lbegin%d:\n", label);
+            generate_node(node->left, label_count);
+            generate_node(node->child, label_count);
+            printf("    cbnz w0, Lbegin%d\n", label);
+            break;
+        }
         case NODE_NUMBER:
             printf("    mov w0, #%d\n", node->value);
             break;

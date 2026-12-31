@@ -243,12 +243,79 @@ static Node *parse_if(Token **tok)
     return node;
 }
 
+static Node *parse_while(Token **tok)
+{
+    Node *node = new_node(NODE_WHILE);
+    expect(tok, "while");
+    expect(tok, "(");
+    node->child = parse_expression(tok);
+    expect(tok, ")");
+    node->left = parse_statement(tok);
+    return node;
+}
+
+
+static Node *parse_do_while(Token **tok)
+{
+    Node *node = new_node(NODE_DO_WHILE);
+    expect(tok, "do");
+    node->left = parse_statement(tok);
+    expect(tok, "while");
+    expect(tok, "(");
+    node->child = parse_expression(tok);
+    expect(tok, ")");
+    expect(tok, ";");
+    return node;
+}
+
+static Node *parse_for(Token **tok)
+{
+    Node *block = new_node(NODE_BLOCK);
+    Node *loop = new_node(NODE_WHILE);
+    expect(tok, "for");
+    expect(tok, "(");
+
+    int has_start = !token_is(*tok, ";");
+    if (has_start)
+    {
+        block->child = parse_statement(tok);   
+        block->child->next_statement = loop;
+    }
+    else
+    {
+        expect(tok, ";");
+        block->child = loop;
+    }
+
+    int has_condition = !token_is(*tok, ";");
+    if (has_condition)
+    {
+        loop->child = parse_expression(tok);
+    }
+    else
+    {
+        loop->child = new_node(NODE_NUMBER);
+        loop->child->value = 1;                 
+    }
+    expect(tok, ";");
+
+    int has_step = !token_is(*tok, ")");
+    if (has_step) loop->right = parse_expression(tok);
+    expect(tok, ")");
+
+    loop->left = parse_statement(tok);
+    return block;
+}
+
 static Node *parse_statement(Token **tok)
 {
     if (token_is(*tok, "return")) return parse_return(tok);
     if (token_is(*tok, "{")) return parse_block(tok);
     if (token_is(*tok, "int")) return parse_declare(tok);
     if (token_is(*tok, "if")) return parse_if(tok);
+    if (token_is(*tok, "while")) return parse_while(tok);
+    if (token_is(*tok, "do")) return parse_do_while(tok);
+    if (token_is(*tok, "for")) return parse_for(tok);
     Node *node = parse_expression(tok);
     expect(tok, ";");
     return node;

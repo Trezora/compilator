@@ -40,6 +40,8 @@ typedef enum
     NODE_ASSIGN,
     NODE_VARIABLE,
     NODE_IF,
+    NODE_WHILE,
+    NODE_DO_WHILE,
 } NodeKind;
 
 typedef struct Token Token;
